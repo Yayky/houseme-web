@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+ 
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AboutData</title>
+    <link rel="icon" type="image/x-icon" href="images/home.png">
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <header>
+    <nav class="navbar">
+        <ul>
+            <li class="logo">HouseMe!</li>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="aboutthedata.html">About Data</a></li>
+        </ul>
+    </nav>
+    </header>
+
+    <main>
+
+        <h2>About the data</h2>
+        <p class="intro">The figures on this site come from HouseMe!, a scaled model of a container building fitted with real sensors.</p>
+        <p>This page explains where the data comes from, how it reaches the dashboard, and how we calculate the numbers.</p>
+
+        <h2>Where the data comes from</h2>
+        <p>Sensors in the model measure the conditions in the common area and in two rooms:</p>
+    <table class="sensortable reveal">
+        <thead>
+            <tr>
+                <th scope="col">Measurement</th>
+                <th scope="col">What it shows</th>
+                <th scope="col">Unit</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Air temperature</td>
+                <td>How warm a space is</td>
+                <td>°C</td>
+            </tr>
+            <tr>
+                <td>Relative humidity</td>
+                <td>How much moisture is in the air</td>
+                <td>%</td>
+            </tr>
+            <tr>
+                <td>Wall surface temperature</td>
+                <td>Used with temperature and humidity to spot damp risk</td>
+                <td>°C</td>
+            </tr>
+            <tr>
+                <td>Light level</td>
+                <td>How much daylight reaches the common area</td>
+                <td>lx</td>
+            </tr>
+            <tr>
+                <td>Motion</td>
+                <td>Whether someone is present</td>
+                <td>yes / no</td>
+            </tr>
+            <tr>
+                <td>Electricity use</td>
+                <td>Power drawn by the model</td>
+                <td>W</td>
+            </tr>
+        </tbody>
+    </table>
+
+        <h2 style="margin-bottom: 0;">How the data reaches this page</h2>
+
+        <div class="diagram-wrap">
+        <svg viewBox="0 0 960 200">
+<title id="t">How the data reaches the page</title>
+<desc id="d">Sensors send readings to a broker, which passes them to the database. The API reads the database and the web page fetches data from the API.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+
+<g class="reveal">
+<rect x="20" y="40" width="144" height="68" rx="10" fill="#dcd0b7" stroke="#333503" stroke-width="1"/>
+<text x="92" y="68" text-anchor="middle" font-size="15" font-weight="600" fill="#fff7e4;">Sensors</text>
+<text x="92" y="89" text-anchor="middle" font-size="12" fill="#333503">in the model</text>
+</g>
+<g class="reveal">
+<rect x="214" y="40" width="144" height="68" rx="10" fill="#e6d8b6" stroke="#333503" stroke-width="1"/>
+<text x="286" y="68" text-anchor="middle" font-size="15" font-weight="600" fill="#333503">Broker</text>
+<text x="286" y="89" text-anchor="middle" font-size="12" fill="#333503">receives messages</text>
+</g>
+<g class="reveal">
+<rect x="408" y="40" width="144" height="68" rx="10" fill="#e6d8b6" stroke="#333503" stroke-width="1"/>
+<text x="480" y="68" text-anchor="middle" font-size="15" font-weight="600" fill="#333503">Database</text>
+<text x="480" y="89" text-anchor="middle" font-size="12" fill="#333503">stores readings</text>
+</g>
+<g class="reveal">
+<rect x="602" y="40" width="144" height="68" rx="10" fill="#e6d8b6" stroke="#333503" stroke-width="1"/>
+<text x="674" y="68" text-anchor="middle" font-size="15" font-weight="600" fill="#333503">API</text>
+<text x="674" y="89" text-anchor="middle" font-size="12" fill="#333503">hands out the data</text>
+</g>
+<g class="reveal">
+<rect x="796" y="40" width="144" height="68" rx="10" fill="#c6d1af" stroke="#333503" stroke-width="1"/>
+<text x="868" y="68" text-anchor="middle" font-size="15" font-weight="600" fill="#333503">This page</text>
+<text x="868" y="89" text-anchor="middle" font-size="12" fill="#333503">cards and charts</text>
+</g>
+
+<g stroke="#5F5E5A" stroke-width="1.6" fill="none">
+<line x1="168" y1="74" x2="210" y2="74" marker-end="url(#a)"/>
+<line x1="362" y1="74" x2="404" y2="74" marker-end="url(#a)"/>
+<line x1="556" y1="74" x2="598" y2="74" marker-end="url(#a)"/>
+<line x1="750" y1="74" x2="792" y2="74" marker-end="url(#a)"/>
+</g>
+
+<g font-size="12" fill="#333503" text-anchor="middle">
+<text x="189" y="136">every 10 s</text>
+<text x="771" y="136">every 5 s</text>
+<text x="480" y="136">not open to the internet</text>
+</g>
+<text x="480" y="176" text-anchor="middle" font-size="12" fill="#333503">Readings are kept for 7 days.</text>
+</svg>
+</div>
+
+        <h2 style="margin-top: 0;">How we calculate the numbers</h2>
+        <div class="calculate">
+            <ul>
+            <li class="reveal"><strong>Energy:</strong> measured on the model's power supply and added up over time,
+                 in kilowatt-hours (kWh).</li>
+            <li class="reveal"><strong>Cost:</strong> the energy used multiplied by the electricity price per kWh.</li>
+            <li class="reveal"><strong>Saving:</strong> the difference between a run with the lights always on and a run
+                 with lights controlled by occupancy and daylight.</li>
+            </ul>
+            <p>These figures describe a scaled model, not a real building's electricity bill. 
+                Final values will appear here once our measurements are complete.</p>
+           
+        </div>
+ <a href="dashboard.html" class="viewdash reveal">View the dashboard</a>
+    </main>
+
+    <footer class="footer">
+    <nav class="brand">
+        <ul>
+            <li class="logo">HouseMe!</li>
+            <li>Affordable smart housing from refurbished shipping containers.</li>
+            <li class="lower">©2026 HouseMe!Student project, Fontys ICT</li>
+            <li>Adam, Andrei, Joensley, Josip, Kaloyan, Vivien</li>
+        </ul> 
+    </nav>
+    <nav class="brand2">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="aboutthedata.html">About Data</a></li>
+            <li><a href="index.html">Contact</a></li>
+        </ul>
+        <p class="demo">Demo only: data comes from a scaled model, not a real building</p>
+    </nav>
+
+    </footer>
+
+    <script src="javascript.js"></script>
+</body>
+</html>

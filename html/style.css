@@ -1,0 +1,232 @@
+
+body{
+    background-color: #FBFAF8;
+    color: #333503;
+    margin: 0;
+    font-family: 'Text', sans-serif;
+}
+main{
+    padding: 0 15px;
+}
+@font-face {
+      font-family: 'Logo';
+      src: url('fonts/Geo-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+@font-face {
+      font-family: 'Text';
+      src: url('fonts/Montserrat-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+/*navbar*/
+.navbar{
+    background-color: #A8B294;
+    padding: 0 10px;
+    font-family: 'Text', sans-serif;
+    font-size: 17px;
+}
+.navbar ul{
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.navbar ul a{
+    display: block;
+    padding: 19px 16px;
+    color: #333503;
+    text-decoration: none;
+}
+.navbar a:hover {
+  background-color: #bfcaaa;
+  color: #62621b;
+}
+.logo{
+    display: block;
+    font-family: 'Logo', sans-serif;
+    padding: 14px 9px;
+    font-size: 28px;
+    font: bold;
+    color: #454806;
+}
+/*footer*/
+.footer{
+    margin-top: 2%;
+    background-color: #e6d8b6;
+    background-color: #dcd0b7;
+    padding: 5px 15px;
+    display: flex;
+    align-items: flex-start;
+    font-size: 16px;
+    position: relative;
+    font-family: Text;
+    color: #3e3e11;
+}
+.footer ul{
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.footer ul a{
+    display: block;
+    padding: 17px 26px;
+    color: #333503;
+    text-decoration: none;
+}
+.footer a:hover {
+    text-decoration: underline;
+}
+.footer::after{
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 60%;
+    border-top: 2px solid #584f38;
+}
+.brand ul{
+    flex-direction: column;
+    margin-top: 20px;
+}
+.brand li{
+    padding: 3px 0;
+}
+.brand2{
+    margin-left: auto;
+    margin-top: 25px;
+}
+.brand2 ul{
+    justify-content: flex-end;
+}
+.demo{
+    padding-top: 35px;
+    position: relative;
+    right: 6px;
+    text-align: right;
+}
+.lower{
+    margin-top: 18px;
+}
+@media (max-width: 700px) {
+  .footer {
+    flex-direction: column;
+  }
+
+  .brand2 {
+    margin-left: 0;
+  }
+
+  .brand2 ul {
+    flex-wrap: wrap;
+    justify-content: start;
+  }
+  .footer ul a {
+    padding: 10px 14px;
+  }
+
+  .demo {
+    text-align: left;
+    right: 0;
+  }
+
+  .footer::after {
+    display: none;
+  }
+}
+/*Main*/
+h2{
+    margin-bottom: 0.8rem;
+}
+.tight{
+    margin-bottom: 0.4rem;
+}
+p{
+    margin-top: 0.3rem;
+}
+.intro{
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+.viewdash{
+    text-decoration: none;
+    color: #333503;
+    padding: 0.5rem 1rem;
+    background-color: #e9e1d1;
+    border-radius: 8px;
+}
+.viewdash:hover {
+  background-color: #e0ebd1;
+  color: #62621b;
+}
+/*Sensortable*/
+.sensortable{
+    width: 100%;
+    border-collapse: collapse;
+    text-align:start;
+}
+.sensortable th{
+    text-align: start;
+    padding: 0.5%;
+    font-size: 18px;
+}
+.sensortable td{
+    padding: 0.5%;
+}
+/*Calculate*/
+.calculate ul li{
+    font-size: 17px;
+    border: 1px solid #ddd9c8;
+    border-radius: 12px;
+    padding: 1.25rem;
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.calculate strong {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 1.1rem;
+}
+.calculate ul {
+  list-style: none;
+  margin: 1.5rem 0;
+  padding: 0;   
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+.calculate ul li:hover{
+    background-color: #c6d1af;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+@media (max-width: 700px) {
+  .calculate ul {
+    grid-template-columns: 1fr;
+}
+}
+/*SVG*/
+.diagram-wrap {
+  overflow-x: auto;
+}
+.diagram-wrap svg {
+  min-width: 700px;
+  width: 100%;
+  height: auto;
+}
+/*Animation*/
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
