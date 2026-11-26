@@ -1,8 +1,11 @@
-
+:root {
+    --nav-height: 60px;
+}
 body{
     background-color: #FBFAF8;
     color: #333503;
     margin: 0;
+    margin top: 20px;
     font-family: 'Text', sans-serif;
 }
 main{
@@ -28,6 +31,23 @@ main{
     padding: 0 10px;
     font-family: 'Text', sans-serif;
     font-size: 17px;
+    z-index: 100;
+    transition: transform 0.3s ease;
+    width: 100%;
+    position: fixed;
+}
+.navbar.gone{
+    transform: translateY(calc(-100% + 10px));
+}
+.navbar.gone:hover,.navbar.gone:focus-within{
+    transform: TranslateY(0);
+}
+@media (hover: none), (max-width: 800px) {
+    .navbar.gone,
+    .navbar.gone:hover,
+    .navbar.gone:focus-within {
+        transform: none;
+    }
 }
 .navbar ul{
     display: flex;
@@ -50,7 +70,7 @@ main{
     font-family: 'Logo', sans-serif;
     padding: 14px 9px;
     font-size: 28px;
-    font: bold;
+    font-weight: bold;
     color: #454806;
 }
 /*footer*/
@@ -229,4 +249,128 @@ p{
 .reveal.visible {
   opacity: 1;
   transform: none;
+}
+/*Our goals*/
+.goaldetails{
+ display: grid;
+}
+.goaldetail{
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    pointer-events: none;
+}
+.goaldetail.active{
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+}
+.goaldetail h3 {
+    font-size: 1.3rem; 
+    margin: 0 0 0.6rem; 
+}
+.goaldetail p {
+    color: #5f604c; 
+    line-height: 1.7; 
+    margin: 0 0 1em; 
+}
+.scroll{
+    height: 300vh;
+}
+.ourgoals h2 {
+    font-size: 2.2rem; 
+    margin: 0 0 0.6rem; 
+}
+.goalintro {
+    color: #5f604c; 
+    margin: 0 0 2rem; 
+}
+.sticky{
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+    box-sizing: border-box;
+    padding-top: var(--nav-height);
+}
+/*Goal Grid*/
+.goal.active{
+    opacity: 1;
+    border-color: #a7ae94;
+}
+.goalgrid{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem 1.5rem;
+}
+.goal{
+    background: none;
+    border: 2px solid transparent;
+    border-radius: 18px;
+    padding: 1.2rem 0.8rem;
+    font: inherit;
+    color: inherit;
+    text-align: center;
+    cursor: pointer;
+    opacity: 0.55;
+    transition: opacity 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+}
+.goal .circle {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: #e4e8da;
+  display: grid; place-items: center;
+  font-size: 2rem;
+  margin: 0 auto 0.8rem;
+}
+.goal strong { 
+    display: block;
+    font-size: 1.02rem; 
+    }
+.goal small  { 
+    display: block;
+    color: #5f604c;
+    margin-top: 0.2rem; 
+}
+@media (max-width: 800px) {
+  .sticky {
+    grid-template-columns: 1fr;     /* one column instead of two */
+    gap: 1rem;
+    align-content: center;
+    top: 60px;                      /* sit below the navbar (use its real height) */
+    height: calc(100vh - 60px);
+    padding: 0 1rem;
+  }
+
+  .goalgrid {
+    order: -1;                      /* circles go above the text */
+    grid-template-columns: repeat(4, 1fr);   /* all four in one row */
+    gap: 0.5rem;
+  }
+
+  .goal {
+    padding: 0.6rem 0.2rem;
+  }
+  .goal strong,
+  .goal small {
+    display: none;                  /* the circle alone is enough here */
+  }
+  .goal .circle {
+    width: 56px;
+    height: 56px;
+    font-size: 1.4rem;
+    margin: 0 auto;                 /* no extra space under it now */
+  }
+
+  .ourgoals h2 { font-size: 1.6rem; }
+  .goalintro { display: none; }     /* saves a lot of height */
+  .goaldetail h3 { font-size: 1.1rem; }
+  .goaldetail p { font-size: 0.9rem; line-height: 1.6; }
 }
