@@ -1,11 +1,11 @@
 :root {
     --nav-height: 60px;
 }
-body{
+body {
     background-color: #FBFAF8;
     color: #333503;
     margin: 0;
-    margin top: 20px;
+    margin-top: 20px;
     font-family: 'Text', sans-serif;
 }
 main{
