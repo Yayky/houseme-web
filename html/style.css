@@ -5,11 +5,13 @@ body {
     background-color: #FBFAF8;
     color: #333503;
     margin: 0;
-    margin-top: 20px;
+    margin-top: 10px;
     font-family: 'Text', sans-serif;
+    padding-top: var(--nav-height);
+
 }
-main{
-    padding: 0 15px;
+.boom{
+    padding: 0 3rem;
 }
 @font-face {
       font-family: 'Logo';
@@ -35,6 +37,8 @@ main{
     transition: transform 0.3s ease;
     width: 100%;
     position: fixed;
+    top: 0;
+    left: 0;
 }
 .navbar.gone{
     transform: translateY(calc(-100% + 10px));
@@ -76,7 +80,6 @@ main{
 /*footer*/
 .footer{
     margin-top: 2%;
-    background-color: #e6d8b6;
     background-color: #dcd0b7;
     padding: 5px 15px;
     display: flex;
@@ -178,6 +181,13 @@ p{
     padding: 0.5rem 1rem;
     background-color: #e9e1d1;
     border-radius: 8px;
+    display:inline-block;
+}
+.plus{
+    margin-top: 1rem;
+}
+.viewdash.reveal{
+    min-height: 0;
 }
 .viewdash:hover {
   background-color: #e0ebd1;
@@ -199,11 +209,10 @@ p{
 }
 /*Calculate*/
 .calculate ul li{
-    font-size: 17px;
+    font-size: 1rem;
     border: 1px solid #ddd9c8;
     border-radius: 12px;
     padding: 1.25rem;
-    font-size: 15px;
     line-height: 1.5;
     margin: 0;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -220,6 +229,7 @@ p{
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
+  align-items: start; 
 }
 .calculate ul li:hover{
     background-color: #c6d1af;
@@ -245,10 +255,14 @@ p{
   opacity: 0;
   transform: translateY(24px);
   transition: opacity 0.6s ease, transform 0.6s ease;
+    min-height: 7rem;
 }
 .reveal.visible {
   opacity: 1;
   transform: none;
+}
+.revealgroup > .reveal {
+    transition: opacity 0.6s ease, transform 0.6s ease;
 }
 /*Our goals*/
 .goaldetails{
@@ -272,8 +286,8 @@ p{
 }
 .goaldetail p {
     color: #5f604c; 
-    line-height: 1.7; 
-    margin: 0 0 1em; 
+    line-height: 1.5; 
+    margin: 0 0 1rem; 
 }
 .scroll{
     height: 300vh;
@@ -282,6 +296,9 @@ p{
     font-size: 2.2rem; 
     margin: 0 0 0.6rem; 
 }
+.ourgoals p {
+    line-height: 1.5; 
+}
 .goalintro {
     color: #5f604c; 
     margin: 0 0 2rem; 
@@ -289,7 +306,6 @@ p{
 .sticky{
     position: sticky;
     top: 0;
-    height: 100vh;
     max-width: 1100px;
     margin: 0 auto;
     padding: 0 1.5rem;
@@ -298,12 +314,14 @@ p{
     gap: 3rem;
     align-items: center;
     box-sizing: border-box;
-    padding-top: var(--nav-height);
+    top: var(--nav-height);
+    height: calc(95vh - var(--nav-height));
 }
 /*Goal Grid*/
 .goal.active{
     opacity: 1;
     border-color: #a7ae94;
+    background-color: #fffcf6;
 }
 .goalgrid{
     display: grid;
@@ -320,7 +338,7 @@ p{
     text-align: center;
     cursor: pointer;
     opacity: 0.55;
-    transition: opacity 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+    transition: opacity 0.3s ease, border-color 0.3s ease;
 }
 .goal .circle {
   width: 80px; height: 80px;
@@ -341,17 +359,17 @@ p{
 }
 @media (max-width: 800px) {
   .sticky {
-    grid-template-columns: 1fr;     /* one column instead of two */
+    grid-template-columns: 1fr;
     gap: 1rem;
     align-content: center;
-    top: 60px;                      /* sit below the navbar (use its real height) */
+    top: 60px;               
     height: calc(100vh - 60px);
     padding: 0 1rem;
   }
 
   .goalgrid {
-    order: -1;                      /* circles go above the text */
-    grid-template-columns: repeat(4, 1fr);   /* all four in one row */
+    order: -1;
+    grid-template-columns: repeat(4, 1fr);
     gap: 0.5rem;
   }
 
@@ -360,17 +378,85 @@ p{
   }
   .goal strong,
   .goal small {
-    display: none;                  /* the circle alone is enough here */
+    display: none;                  
   }
   .goal .circle {
     width: 56px;
     height: 56px;
     font-size: 1.4rem;
-    margin: 0 auto;                 /* no extra space under it now */
+    margin: 0 auto;         
   }
 
   .ourgoals h2 { font-size: 1.6rem; }
-  .goalintro { display: none; }     /* saves a lot of height */
+  .goalintro { display: none; }  
   .goaldetail h3 { font-size: 1.1rem; }
   .goaldetail p { font-size: 0.9rem; line-height: 1.6; }
+}
+.swap{
+    min-height: 11rem;
+    transform: translateY(24px);
+}
+.swap .textb { display: none; }
+
+.swap:hover .texta,
+.swap:focus .texta { display: none;}
+
+.swap:hover .textb,
+.swap:focus .textb { display: block; }
+
+@media (hover: none) {
+  .swap .texta { display: none; }
+  .swap .textb { display: block; }
+}
+.paddinguser{
+    padding: 0.5rem 2.4rem;
+}
+/*3d model plus house and rooms*/
+.modelslot {
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #e4e8da;
+}
+.house{
+    display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  align-items: start;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+@media (max-width: 800px) {
+  .house { grid-template-columns: 1fr; }
+}
+.housetext details {
+  border-bottom: 1px solid #ddd9c8;
+  padding: 1rem 0;
+}
+.housetext summary {
+  cursor: pointer;
+  font-size: 1.15rem;
+  font-weight: 600;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.modelslot {
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.modelslot > * {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.housetext details {
+  border-bottom: 1px solid #ddd9c8;
+  padding: 1.2rem 0;
+}
+.house p{
+    padding-top: 0.8rem;
 }
