@@ -23,6 +23,28 @@
     </nav>
     </header>
 
+    <main style="padding-left: 3rem;
+                padding-right: 3rem;">
+        <h1 style="text-align: center;">Dashboard</h1>
+        <p id="status" style="text-align: end;">Loading data...</p>
+
+        <section>
+        <h1>Charts</h1>
+        <section class="charts">
+        <div class="chartcard"><canvas id="costChart"></canvas></div>
+        <div class="chartcard"><canvas id="envChart"></canvas></div>
+        </section>
+        <p id="chartsNote"></p>
+        </section>
+
+
+        <section>
+        <h1>Rooms</h1>
+        <div id="cards" class="cards"></div>
+        </section>
+
+    </main>
+
     <footer class="footer">
     <nav class="brand">
         <ul>
@@ -42,6 +64,10 @@
     </nav>
 
     </footer>
+    <script src="chart.umd.js"></script>
+    <script src="room.js"></script>
+    <script src="dashboard.js"></script>
     <script src="javascript.js"></script>
+
 </body>
 </html>

@@ -64,6 +64,7 @@ body {
     padding: 19px 16px;
     color: #333503;
     text-decoration: none;
+    white-space: nowrap;
 }
 .navbar a:hover {
   background-color: #bfcaaa;
@@ -77,6 +78,23 @@ body {
     font-weight: bold;
     color: #454806;
 }
+@media (max-width: 480px) {
+  nav a { font-size: 0.9rem; }
+  .logo { font-size: 1.5rem; }
+  .navbar {
+    font-size: 15px;
+    padding: 0 6px;
+  }
+
+  .navbar ul a {
+    padding: 12px 8px;  
+  }
+
+  .logo {
+    font-size: 22px;      
+  }      
+  }
+
 /*footer*/
 .footer{
     margin-top: 2%;
@@ -366,13 +384,15 @@ p{
     height: calc(100vh - 60px);
     padding: 0 1rem;
   }
-
+.scroll{
+    padding-bottom: 5rem;
+}
   .goalgrid {
     order: -1;
     grid-template-columns: repeat(4, 1fr);
     gap: 0.5rem;
+    padding-top: 9rem;
   }
-
   .goal {
     padding: 0.6rem 0.2rem;
   }
@@ -459,4 +479,121 @@ p{
 }
 .house p{
     padding-top: 0.8rem;
+}
+/*Dashboard*/
+.cards{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+.card{
+    border: 1px solid #ddd9c8;
+    border-radius: 8px;
+    padding: 1.3rem;
+    margin: 10px 38px;
+    text-align: center;
+    background-color: #fffcf6;
+}
+.card:hover{
+    background-color: #d2dcc0;
+}
+.card p{
+    margin: 0.7rem 0;
+}
+.card h3{
+    margin-top: 0.8rem;
+}
+/*Room details*/
+.tabs{
+  display: flex;
+  flex-wrap: wrap; 
+  gap: 10rem; 
+  margin: 1rem 0;
+  justify-content: center;
+}
+.tabs a {
+  padding: 0.5rem 1rem; 
+  border-radius: 6px; 
+  background: #e9e1d1; 
+  color: #333503; 
+  text-decoration: none; 
+}
+.tabs a[aria-current="page"] {
+  background: #d9dfcc;
+  color: #5f604c;
+  }
+.roomdata{
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-top: 0;
+}
+.stat {
+  border: 1px solid #ddd9c8; 
+  border-radius: 12px; 
+  padding: 1rem; 
+  background: #fff; 
+}
+.statlabel {
+  display: block; 
+  font-size: 0.9rem; 
+  color: #5f604c; 
+  }
+.stat strong {
+  font-size: 1.4rem; 
+  }
+.backwrap {
+    display: flex;
+    justify-content: center;
+}
+
+.backlink {
+    display: block;
+    padding: 0.5rem 1rem;
+    background-color: #e9e1d1;
+    color: #333503;
+    text-decoration: none;
+    border-radius: 8px;
+    margin: 0;    
+    min-height: 0;
+}
+.backlink:hover{
+  background-color: #dddec3;
+  color: #677153;
+}
+/*Charts*/
+.chartbox {
+    height: 450px;
+    width: 890px;
+    background: #fff;
+    border: 1px solid #e9e1d1;
+    border-radius: 12px;
+    padding: 1rem;
+}
+.roomlayout{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.roomdata {
+  width: 15rem;
+  height: fit-content;
+}
+.charts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.chartcard {
+    height: 300px;
+    background: #fff;
+    border: 1px solid #e9e1d1;
+    border-radius: 12px;
+    padding: 1rem;
+}
+
+@media (max-width: 800px) {
+    .charts { grid-template-columns: 1fr; }
 }

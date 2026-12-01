@@ -1,0 +1,11 @@
+{
+  "tariff_eur_per_kwh": 0.30,
+  "months": [
+    { "month": "2026-06", "kwh": 1150, "baseline_kwh": 1410 },
+    { "month": "2026-07", "kwh": 1210, "baseline_kwh": 1480 },
+    { "month": "2026-08", "kwh": 1180, "baseline_kwh": 1450 },
+    { "month": "2026-09", "kwh": 1290, "baseline_kwh": 1560 },
+    { "month": "2026-10", "kwh": 1420, "baseline_kwh": 1710 },
+    { "month": "2026-11", "kwh": 1580, "baseline_kwh": 1900 }
+  ]
+}

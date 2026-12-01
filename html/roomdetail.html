@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+ 
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Room Details</title>
+    <link rel="icon" type="image/x-icon" href="images/home.png">
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <header>
+    <nav class="navbar">
+        <ul>
+            <li class="logo">HouseMe!</li>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="aboutthedata.html">About Data</a></li>
+        </ul>
+    </nav>
+    </header>
+
+    <main style="padding-left: 3rem;
+                padding-right: 3rem;">
+        
+        <h1 id="roomTitle" style="text-align: center;">Loading…</h1>
+        <p id="roomStatus" style="text-align: end;"></p>
+        <div class="roomlayout">
+    <div id="roomData" class="roomdata"></div>
+    <div class="chartbox"><canvas id="historyChart"></canvas></div>
+</div>
+       <nav id="roomTabs" class="tabs" aria-label="Choose a space" style="margin-top: 1rem;"></nav>
+       <div class="backwrap">
+       <a href="dashboard.html" class="backlink reveal">Back to the dashboard</a></div>
+    </main>
+
+     <footer class="footer">
+    <nav class="brand">
+        <ul>
+            <li class="logo">HouseMe!</li>
+            <li>Affordable smart housing from refurbished shipping containers.</li>
+            <li class="lower">©2026 HouseMe!Student project, Fontys ICT</li>
+            <li>Adam, Andrei, Joensley, Josip, Kaloyan, Vivien</li>
+        </ul> 
+    </nav>
+    <nav class="brand2">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="aboutthedata.html">About Data</a></li>
+            <li><a href="index.html">Contact</a></li>
+        </ul>
+        <p class="demo">Demo only: data comes from a scaled model, not a real building</p>
+    </nav>
+
+    </footer>
+    <script src="chart.umd.js"></script>
+    <script src="room.js"></script>
+    <script src="javascript.js"></script>
+</body>
+</html>
