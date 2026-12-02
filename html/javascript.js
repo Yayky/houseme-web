@@ -1,19 +1,23 @@
 // ---------- reveal on scroll ----------
-const observer = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-        observer.unobserve(entry.target);
-      }
-    });
-  },
-  { threshold: 0.3, rootMargin: "0px 0px -10% 0px" }
-);
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, {
+  threshold: 0,
+  rootMargin: '0px 0px -12% 0px'
+});
 
-// single elements
-document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+document.querySelectorAll('.revealgroup').forEach((group) => {
+  group.querySelectorAll(':scope > .reveal').forEach((el, i) => {
+    el.style.setProperty('--delay', `${Math.min(i, 5) * 0.15}s`);
+  });
+});
 
+document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
 // groups of cards: one after another
 document.querySelectorAll(".revealgroup").forEach((group) => {
   Array.from(group.children).forEach((item, index) => {

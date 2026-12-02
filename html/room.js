@@ -5,8 +5,14 @@ const names = {
     "entrance": "Outside",
 };
 
+const DAMP_THRESHOLD = 61;     // % relative humidity; change to whatever you agree on
 const params = new URLSearchParams(window.location.search);
-const roomId = params.get("room") || "common";        // default if none is given
+const roomId = params.get("room") || "common";     // default if none is given
+
+// a missing or bad value becomes null, which makes a gap in the line
+function valueOrNull(v) {
+    return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
 
 // the buttons at the top for switching space
 function buildTabs() {
@@ -20,8 +26,9 @@ function buildTabs() {
     });
 }
 
+// one stat box; a missing or bad value shows nothing
 function addStat(container, label, value, unit) {
-    if (typeof value !== "number" || !Number.isFinite(value)) return;   // missing: show nothing
+    if (typeof value !== "number" || !Number.isFinite(value)) return;
     const box = document.createElement("div");
     box.className = "stat";
 
@@ -36,6 +43,7 @@ function addStat(container, label, value, unit) {
     container.append(box);
 }
 
+// the numbers on the left
 async function loadRoom() {
     const title = document.getElementById("roomTitle");
     const status = document.getElementById("roomStatus");
@@ -45,11 +53,13 @@ async function loadRoom() {
     document.title = (names[roomId] || "Space") + " | HouseMe!";
 
     try {
-        const response = await fetch("readings.json");
+        const response = await fetch("readings.json", { cache: "no-store" });
         if (!response.ok) throw new Error("Server said " + response.status);
         const readings = await response.json();
 
-        const r = readings.find((x) => x && x.room === roomId);
+        const r = Array.isArray(readings)
+            ? readings.find((x) => x && x.room === roomId)
+            : null;
         data.innerHTML = "";
 
         if (!r) {
@@ -62,39 +72,38 @@ async function loadRoom() {
         addStat(data, "Floor temperature: ", r.surface_c, " °C");
         addStat(data, "Air pressure: ", r.pressure_hpa, " hPa");
 
-    status.textContent = "Last updated: " + new Date().toLocaleTimeString();
-    
+        status.textContent = "Last updated: " + new Date().toLocaleTimeString();
     } catch (error) {
         console.error(error);
         status.textContent = "Could not load the latest data. Trying again…";
     }
 }
-buildTabs();
-loadRoom();
-setInterval(loadRoom, 5000);
 
-
-
+// the chart
 let chart;
 
-// a missing or bad value becomes null, which makes a gap in the line
-function valueOrNull(v) {
-    return typeof v === "number" && Number.isFinite(v) ? v : null;
-}
-
 async function loadHistory() {
+    const message = document.getElementById("chartMessage");
     try {
         const response = await fetch("history.json", { cache: "no-store" });
         if (!response.ok) throw new Error("Server said " + response.status);
         const all = await response.json();
 
-        const rows = all
-            .filter((r) => r && r.room === roomId && r.ts)
+        const rows = (Array.isArray(all) ? all : [])
+            .filter((r) => r && r.room === roomId && r.ts && !Number.isNaN(new Date(r.ts).getTime()))
             .sort((a, b) => new Date(a.ts) - new Date(b.ts));
+
+        if (rows.length === 0) {
+            if (chart) { chart.destroy(); chart = null; }
+            message.textContent = "No history for this space yet.";
+            return;
+        }
+        message.textContent = "";
 
         drawChart(rows);
     } catch (error) {
         console.error(error);
+        message.textContent = "Could not load the history right now.";
     }
 }
 
@@ -102,6 +111,7 @@ function drawChart(rows) {
     const labels = rows.map((r) =>
         new Date(r.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
     );
+    const showDamp = roomId !== "entrance";     // no damp threshold outdoors
 
     if (chart) chart.destroy();
 
@@ -126,23 +136,49 @@ function drawChart(rows) {
                     borderColor: "#3a8c71",
                     backgroundColor: "#3a8c71",
                     yAxisID: "yHum",
+                    segment: showDamp
+                        ? {
+                              // red wherever the line is above the damp threshold
+                              borderColor: (ctx) =>
+                                  ctx.p0.parsed.y > DAMP_THRESHOLD || ctx.p1.parsed.y > DAMP_THRESHOLD
+                                      ? "#c0392b"
+                                      : undefined,
+                          }
+                        : {},
                 },
+                ...(showDamp
+                    ? [{
+                          label: "Damp threshold (" + DAMP_THRESHOLD + "%)",
+                          data: rows.map(() => DAMP_THRESHOLD),
+                          borderColor: "#c0392b",
+                          backgroundColor: "#c0392b",
+                          borderDash: [6, 6],
+                          borderWidth: 1.5,
+                          pointRadius: 0,
+                          pointHoverRadius: 0,
+                          yAxisID: "yHum",
+                      }]
+                    : []),
             ],
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            spanGaps: false,          // missing data shows as a gap
-            tension: 0.1,             // slightly smooth lines
+            spanGaps: false,           // missing data shows as a gap
+            tension: 0.1,
             borderWidth: 2,
-            pointRadius: 0,           // no dots on every point
-            pointHoverRadius: 2,      // dot appears on hover
+            pointRadius: 0,
+            pointHoverRadius: 2,
             interaction: { mode: "index", intersect: false },
             plugins: {
+                tooltip: {
+                    filter: (item) => item.dataset.label.indexOf("Damp threshold") === -1,
+                },
                 title: {
                     display: true,
                     text: "Last 24 hours: temperature and humidity",
-                    font: { size: 15, color: "#333503" },
+                    color: "#333503",
+                    font: { size: 15 },
                 },
                 legend: { position: "bottom" },
             },
@@ -165,5 +201,9 @@ function drawChart(rows) {
         },
     });
 }
+
+buildTabs();
+loadRoom();
+setInterval(loadRoom, 5000);
 loadHistory();
-setInterval(loadHistory, 60000);   // once a minute is enough for a history chart
+setInterval(loadHistory, 60000);     // once a minute is enough for a history chart

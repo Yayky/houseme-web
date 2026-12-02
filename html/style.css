@@ -273,14 +273,13 @@ p{
   opacity: 0;
   transform: translateY(24px);
   transition: opacity 0.6s ease, transform 0.6s ease;
-    min-height: 7rem;
+  transition-delay: var(--delay, 0s);
+  min-height: 7rem;
 }
+
 .reveal.visible {
   opacity: 1;
   transform: none;
-}
-.revealgroup > .reveal {
-    transition: opacity 0.6s ease, transform 0.6s ease;
 }
 /*Our goals*/
 .goaldetails{
@@ -493,10 +492,20 @@ p{
     padding: 1.3rem;
     margin: 10px 38px;
     text-align: center;
-    background-color: #fffcf6;
+    background-color: #ffffff;
+    position: relative;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
 }
 .card:hover{
-    background-color: #d2dcc0;
+    background-color: #c6d1af;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    color: #5f604c;
 }
 .card p{
     margin: 0.7rem 0;
@@ -504,12 +513,25 @@ p{
 .card h3{
     margin-top: 0.8rem;
 }
+.card h3 a {
+    color: #333503;  
+    text-decoration: none; 
+}
+
+.card:hover h3 a {
+    color: #5f604c;
+}
 /*Room details*/
+.roompage{
+    padding: 0 3rem;
+}
 .tabs{
   display: flex;
   flex-wrap: wrap; 
-  gap: 10rem; 
+  gap: 1rem clamp(0.6rem, calc(24vw - 8rem), 16rem);
   margin: 1rem 0;
+  flex-wrap: nowrap;        /* stay on one row */
+  overflow-x: auto;
   justify-content: center;
 }
 .tabs a {
@@ -519,10 +541,22 @@ p{
   color: #333503; 
   text-decoration: none; 
 }
+.tabs a:hover {
+  background: #d4c3a7; 
+  color: #777962; 
+}
 .tabs a[aria-current="page"] {
   background: #d9dfcc;
   color: #5f604c;
   }
+  @media (max-width: 600px) {
+  .tabs { gap: 0.4rem; }
+  .tabs a, .backlink {
+    flex: none;
+    padding: 0.4rem 0.55rem; 
+    font-size: 0.85rem;
+  }
+}
 .roomdata{
   display: grid;
   grid-template-columns: 1fr;
@@ -564,36 +598,59 @@ p{
 }
 /*Charts*/
 .chartbox {
-    height: 450px;
-    width: 890px;
+
+    min-width: 0;
     background: #fff;
     border: 1px solid #e9e1d1;
     border-radius: 12px;
     padding: 1rem;
+    position: relative;
+    width: 100%;
+    height: clamp(260px, 34vw, 450px);
 }
 .roomlayout{
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 1.7rem;
 }
 .roomdata {
-  width: 15rem;
+  width: auto;
   height: fit-content;
 }
 .charts {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
-    margin-bottom: 1rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1rem;
 }
-
 .chartcard {
-    height: 300px;
-    background: #fff;
-    border: 1px solid #e9e1d1;
-    border-radius: 12px;
-    padding: 1rem;
+  position: relative;
+  min-width: 0;
+  height: 300px;
+  background: #fff;
+  border: 1px solid #e9e1d1;
+  border-radius: 12px;
+  padding: 1rem;
 }
-
-@media (max-width: 800px) {
-    .charts { grid-template-columns: 1fr; }
+@media (max-width: 900px) {
+  .charts { grid-template-columns: minmax(0, 1fr); }   /* one column on small screens */
 }
+@media (max-width: 700px) {
+  .roomlayout { grid-template-columns: minmax(0, 1fr); }
+  .roomdata {
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  }
+  .stat {
+    padding: 0.8rem;
+  }
+  .stat strong {
+    font-size: 1.1rem;
+  }
+  .statlabel {
+    font-size: 0.9rem;
+  }
+  main{
+    font-size: 0.8rem;
+  }
+}
+.chartblock { min-width: 0; }

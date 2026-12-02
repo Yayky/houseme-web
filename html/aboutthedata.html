@@ -26,8 +26,7 @@
     <main>
 <div class="boom">
         <h2>About the data</h2>
-        <p class="intro">The figures on this site come from HouseMe!, a scaled model of a container building fitted with real sensors.</p>
-        <p>This page explains where the data comes from, how it reaches the dashboard, and how we calculate the numbers.</p>
+        <p class="intro">The figures on this site come from HouseMe!, a scaled model of a container building fitted with real sensors. This page explains where the data comes from, how it reaches the dashboard, and how we calculate the numbers.</p>
 
         <h2>Where the data comes from</h2>
         <p>Sensors in the model measure the conditions in the common area and in two rooms:</p>
@@ -51,9 +50,19 @@
                 <td>%</td>
             </tr>
             <tr>
-                <td>Wall surface temperature</td>
+                <td>Surface temperature</td>
                 <td>Used with temperature and humidity to spot damp risk</td>
                 <td>°C</td>
+            </tr>
+            <tr>
+                <td>Air pressure</td>
+                <td>The weight of the air at the building</td>
+                <td>hPa</td>
+            </tr>
+            <tr>
+                <td>Damp risk</td>
+                <td>Calculated from the three values above, not measured directly</td>
+                <td>score</td>
             </tr>
             <tr>
                 <td>Light level</td>
@@ -117,12 +126,11 @@
         <h2 style="margin-top: 0;">How we calculate the numbers</h2>
         <div class="calculate">
             <ul>
-                <li class="reveal"><strong>Energy:</strong> measured on the model's power supply and added up over time, in kilowatt-hours (kWh).</li>
-                <li class="reveal"><strong>Cost (the living costs chart):</strong> the energy used multiplied by the electricity price per kWh.</li>
-                <li class="reveal"><strong>Saving (the environmental chart):</strong> the difference between a run with the lights always on and a run with lights controlled by occupancy and daylight.</li>
+                <li class="reveal"><strong>Energy:</strong> measured by current sensors on the model's power supply and added up over time, in kilowatt-hours (kWh).</li>
+                <li class="reveal"><strong>Cost (the living costs chart):</strong> the energy used in a month multiplied by the electricity price per kWh. It is a calculation, not a reading from a sensor.</li>
+                <li class="reveal"><strong>Saving (the environmental chart):</strong> the measured energy compared with a baseline where the lights are simply left on. The difference is the saving.</li>
             </ul>
-            <p>These figures describe a scaled model, not a real building's electricity bill. 
-                Final values will appear here once our measurements are complete.</p>
+            <p>These figures describe a scaled model, not a real building's electricity bill.</p>
            
         </div>
  <a href="dashboard.html" class="viewdash reveal">View the dashboard</a>
@@ -141,7 +149,7 @@
         <ul>
             <li><a href="index.html">Home</a></li>
             <li><a href="aboutthedata.html">About Data</a></li>
-            <li><a href="index.html">Contact</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
         </ul>
         <p class="demo">Demo only: data comes from a scaled model, not a real building</p>
     </nav>
