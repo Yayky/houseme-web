@@ -654,3 +654,76 @@ p{
   }
 }
 .chartblock { min-width: 0; }
+/*Warnings*/
+.stat.good strong { color: #42ba54; }
+.stat.warn strong { color: #f1b545; }
+.stat.bad  strong { color: #e62d23; }
+.stat.warn { border-color: #f1b545; border-width: 1.9px; color: #cf9c3e; }
+.stat.bad  { border-color: #e62d23; border-width: 1.9px; color:#d4251c }
+
+.stathint {
+  display: block;
+  font-size: 0.8rem;
+  margin-top: 0.2rem;
+}
+/*Admin*/
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.tablewrap {
+  overflow-x: auto; /* the table scrolls on a phone, not the page */
+  margin-top: 1.5rem;
+  margin-bottom: 3rem;  
+}      
+.admintable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0; 
+  background: #ffffff;
+  border: 2px solid #909d7e; 
+  border-radius: 5px;
+}
+.admintable th, .admintable td {
+  text-align: left;
+  padding: 1rem 1rem;
+  border-bottom: 2px solid #8a957d;
+}
+.admintable th + th,
+.admintable td + td {
+  border-left: 2px solid #818b76;
+}
+.admintable td.ok  { color: #52cd65; font-weight: 600; }
+.admintable td.bad { color: #db362e; font-weight: 600; }
+.admintable td.warn { color: #d69827; font-weight: 600; }
+.admintable th {
+  background-color: #c4cdc0;
+  color: #333503;
+  font-weight: 600;
+}
+.admintable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.adminlayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16rem;     /* devices table, errors beside it */
+  gap: 2rem;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .adminlayout { grid-template-columns: minmax(0, 1fr); }   /* errors go under the table */
+}
+.errors{
+  padding: 0.5rem 0.3rem;
+  color: #bd1515;
+}
+.errors li{
+  margin-bottom: 1rem;
+}
+.close h1:first-child {
+  margin-top: 0; 
+  padding-top: 0;
+}

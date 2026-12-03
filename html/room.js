@@ -9,6 +9,30 @@ const DAMP_THRESHOLD = 61;     // % relative humidity; change to whatever you ag
 const params = new URLSearchParams(window.location.search);
 const roomId = params.get("room") || "common";     // default if none is given
 
+// "good", "warn", "bad", or "" for no judgement
+function levelFor(key, value, room) {
+    if (room === "entrance") return "";                  // no judgement outdoors
+    if (typeof value !== "number" || !Number.isFinite(value)) return "";
+
+    if (key === "temp_c") {
+        if (value < 16 || value > 27) return "bad";
+        if (value < 18 || value > 24) return "warn";
+        return "good";
+    }
+    if (key === "rh_pct") {
+        if (value > DAMP_THRESHOLD) return "bad";
+        if (value < 30) return "warn";
+        return "good";
+    }
+    if (key === "surface_c") {
+    if (value < 15) return "bad";
+    if (value < 19) return "warn";
+    return "good";
+}
+    return "";
+}
+
+
 // a missing or bad value becomes null, which makes a gap in the line
 function valueOrNull(v) {
     return typeof v === "number" && Number.isFinite(v) ? v : null;
@@ -27,10 +51,10 @@ function buildTabs() {
 }
 
 // one stat box; a missing or bad value shows nothing
-function addStat(container, label, value, unit) {
+function addStat(container, label, value, unit, level) {
     if (typeof value !== "number" || !Number.isFinite(value)) return;
     const box = document.createElement("div");
-    box.className = "stat";
+    box.className = "stat" + (level ? " " + level : "");
 
     const l = document.createElement("span");
     l.className = "statlabel";
@@ -40,6 +64,14 @@ function addStat(container, label, value, unit) {
     v.textContent = value + unit;
 
     box.append(l, v);
+
+    const words = { warn: "Keep an eye on it", bad: "Needs attention" };
+    if (words[level]) {
+        const hint = document.createElement("span");
+        hint.className = "stathint";
+        hint.textContent = words[level];
+        box.append(hint);
+    }
     container.append(box);
 }
 
@@ -67,9 +99,9 @@ async function loadRoom() {
             return;
         }
 
-        addStat(data, "Temperature: ", r.temp_c, " °C");
-        addStat(data, "Humidity: ", r.rh_pct, " %");
-        addStat(data, "Floor temperature: ", r.surface_c, " °C");
+        addStat(data, "Temperature: ", r.temp_c, " °C", levelFor("temp_c", r.temp_c, roomId));
+        addStat(data, "Humidity: ", r.rh_pct, " %", levelFor("rh_pct", r.rh_pct, roomId));
+        addStat(data, "Floor temperature: ", r.surface_c, " °C", levelFor("surface_c", r.surface_c, roomId));
         addStat(data, "Air pressure: ", r.pressure_hpa, " hPa");
 
         status.textContent = "Last updated: " + new Date().toLocaleTimeString();

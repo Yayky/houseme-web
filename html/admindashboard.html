@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="icon" type="image/x-icon" href="images/home.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    
+    <main class="roompage">
+        <div class="close">
+        <h1 style="text-align: center;">Admin Dashboard</h1>
+        <p id="status" style="text-align: end;">Loading data...</p>
+        <section class="summary" id="summary"></section>
+
+        <h1>Rooms</h1>
+        <div class="tablewrap">
+            <table class="admintable">
+                <thead>
+                    <tr>
+                        <th>Space</th><th>Temp</th><th>Humidity</th>
+                        <th>Damp flag</th><th>Reason</th><th>Device</th>
+                    </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+            </table>
+        </div>
+
+    <div class="adminlayout">
+        <div>
+        <h1>Devices</h1>
+        <div class="tablewrap">
+            <table class="admintable">
+                <thead>
+                    <tr>
+                        <th>Device</th><th>Space</th><th>Sensors</th>
+                        <th>Status</th><th>Last reading</th>
+                    </tr>
+                </thead>
+                <tbody id="devices"></tbody>
+            </table>
+        </div>
+        </div>
+        <aside>
+            <h2 style="padding-top: 1.1rem; padding-bottom: 0;">Errors</h2>
+            <ul id="errors" class="errors"></ul>
+        </aside>
+    </div>
+</div>
+</main>
+
+<script src="room.js"></script>
+<script src="admindashboard.js"></script>
+
+</body>
+</html>
