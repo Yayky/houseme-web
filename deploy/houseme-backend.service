@@ -1,0 +1,38 @@
+# systemd unit for the HouseMe! backend.
+# Install: sudo cp /var/www/site/deploy/houseme-backend.service /etc/systemd/system/
+# Repository on the webserver: /var/www/site (be/ and html/ inside it).
+# ExecStart assumes node at /usr/bin/node (check with: command -v node).
+[Unit]
+Description=HouseMe! backend (Node.js / Express)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/var/www/site/be
+# Production settings and secrets: only on the server, never in Git (chmod 600).
+EnvironmentFile=/var/www/site/be/.env
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=5
+
+# Hardening: the app only needs to read its code, its .env and the MySQL CA
+# in /home/ubuntu, and open TCP connections. It never writes files.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+# read-only (not "true"), so /home/ubuntu/mysql-ca.pem stays readable
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

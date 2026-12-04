@@ -2,7 +2,7 @@
 async function loadReadings() {
     const status = document.getElementById("status");
     try {
-        const response = await fetch("readings.json", { cache: "no-store" });
+        const response = await fetch("/data/readings", { cache: "no-store" });
         if (!response.ok) throw new Error("Server said " + response.status);
         const readings = await response.json();
 

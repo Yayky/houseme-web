@@ -1,7 +1,6 @@
 const names = {
     "common": "Common area",
     "room1": "Room 1",
-    "room2": "Room 2",
     "entrance": "Outside",
 };
 
@@ -102,7 +101,7 @@ async function loadRoom() {
     document.title = (names[roomId] || "Space") + " | HouseMe!";
 
     try {
-        const response = await fetch("readings.json", { cache: "no-store" });
+        const response = await fetch("/data/readings", { cache: "no-store" });
         if (!response.ok) throw new Error("Server said " + response.status);
         const readings = await response.json();
 
@@ -144,7 +143,7 @@ let chart;
 async function loadHistory() {
     const message = document.getElementById("chartMessage");
     try {
-        const response = await fetch("history.json", { cache: "no-store" });
+        const response = await fetch("/data/history?room=" + encodeURIComponent(roomId), { cache: "no-store" });
         if (!response.ok) throw new Error("Server said " + response.status);
         const all = await response.json();
 

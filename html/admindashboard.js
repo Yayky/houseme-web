@@ -1,20 +1,18 @@
 const LIMIT = 61;     // % humidity; above this a room is "Humid"
 
 // which board belongs to which space
-const letters = { common: "A", room1: "B", room2: "C", entrance: "D" };
+const letters = { common: "A", room1: "B", entrance: "C" };
 
 const STALE_AFTER_S = 30;    // no data for 30 s = offline (from the design)
-const DEMO = true;           // true: fake data, so treat the newest reading as "now"
+const DEMO = false;          // false: real data from the backend, "now" is the real time
 
-// the four boards and what they have on them
+// the three boards and what they have on them
 const devices = [
     { letter: "A", room: "common",   covers: "Common area",
       sensors: "Climate, floor temp, light, motion ×2, CO₂, leak, lighting, whole-model power" },
     { letter: "B", room: "room1",    covers: "Room 1",
       sensors: "Climate, floor temp, leak, lighting, room power" },
-    { letter: "C", room: "room2",    covers: "Room 2",
-      sensors: "Climate, floor temp, leak, lighting, room power" },
-    { letter: "D", room: "entrance", covers: "Entrance (outside)",
+    { letter: "C", room: "entrance", covers: "Entrance (outside)",
       sensors: "Outdoor climate, card reader, entry LEDs, buzzer, solar power" },
 ];
 
@@ -39,7 +37,7 @@ async function loadErrors() {
     list.innerHTML = "";
 
     try {
-        const response = await fetch("adminstatus.json", { cache: "no-store" });
+        const response = await fetch("/admin/data/status", { cache: "no-store" });
         if (!response.ok) throw new Error("Server said " + response.status);
         const data = await response.json();
 
@@ -49,6 +47,7 @@ async function loadErrors() {
         if (errors.length === 0) {
             const li = document.createElement("li");
             li.textContent = "No errors reported.";
+            li.className = "none";
             list.append(li);
             return count;
         }
@@ -69,6 +68,7 @@ async function loadErrors() {
         console.error(error);
         const li = document.createElement("li");
         li.textContent = "No error data available.";
+        li.className = "none";
         list.append(li);
         return null;
     }
@@ -145,7 +145,7 @@ async function loadRooms() {
     const tbody = document.getElementById("rows");
 
     try {
-        const response = await fetch("readings.json", { cache: "no-store" });
+        const response = await fetch("/data/readings", { cache: "no-store" });
         if (!response.ok) throw new Error("Server said " + response.status);
         const readings = await response.json();
 
