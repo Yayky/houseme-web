@@ -80,3 +80,51 @@ if (navbar) {
   window.addEventListener("scroll", updateNavbar, { passive: true });
   updateNavbar();
 }
+
+//Gifs
+const icons = document.querySelectorAll(".sdg");
+const canHover = window.matchMedia("(hover: hover)").matches;
+
+const play = (img) => {
+    icons.forEach(stop);
+    img.src = img.dataset.gif + "?t=" + Date.now();
+    img.closest(".sdg-item").classList.add("open");
+};
+const stop = (img) => {
+    img.src = img.dataset.still;
+    img.closest(".sdg-item").classList.remove("open");
+};
+
+icons.forEach((img) => {
+    if (canHover) {
+        img.addEventListener("mouseenter", () => play(img));
+        img.addEventListener("mouseleave", () => stop(img));
+        img.addEventListener("focus", () => play(img));
+        img.addEventListener("blur", () => stop(img));
+    } else {
+        img.addEventListener("click", () => {
+            const wasOpen = img.closest(".sdg-item").classList.contains("open");
+            icons.forEach(stop);
+            if (!wasOpen) play(img);
+        });
+    }
+});
+
+// fade and slide the icons in when they scroll into view
+const items = document.querySelectorAll(".sdg-item");
+
+items.forEach((item, i) => {
+    item.classList.add("hidden");
+    item.style.transitionDelay = i * 0.12 + "s";
+});
+
+function showItems() {
+    items.forEach((item) => {
+        if (item.getBoundingClientRect().top < window.innerHeight - 50) {
+            item.classList.remove("hidden");
+        }
+    });
+}
+
+window.addEventListener("scroll", showItems);
+window.addEventListener("load", showItems);
