@@ -1,0 +1,124 @@
+/* Admin pages only. Uses the colours of the frontend's style.css. */
+
+/* Bar at the top right: user, links, logout */
+.adminbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem 1rem;
+  padding: 0.6rem 3rem 1.2rem;
+}
+.adminuser {
+  color: #5f604c;
+  font-size: 0.95rem;
+}
+.adminlinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.adminlinks a {
+  padding: 0.45rem 0.95rem;
+  border-radius: 8px;
+  background-color: #e9e1d1;
+  color: #333503;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+.adminlinks a:hover {
+  background-color: #e0ebd1;
+  color: #62621b;
+}
+.adminlinks a[aria-current="page"] {
+  background-color: #d9dfcc;
+  color: #5f604c;
+}
+.adminbar form {
+  margin: 0;
+}
+.adminlogout {
+  padding: 0.45rem 1.1rem;
+  font: inherit;
+  color: #ffffff;
+  background-color: #A8B294;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.adminlogout:hover {
+  background-color: #96a181;
+}
+.adminlogout:focus-visible,
+.adminlinks a:focus-visible {
+  outline: 2px solid #909d7e;
+  outline-offset: 2px;
+}
+
+/* Errors: a muted brick red that fits the earthy palette */
+.errors,
+.errors li {
+  color: #b03a2e;
+}
+.errors li {
+  padding: 0.55rem 0.75rem;
+  background-color: #f8e9e6;
+  border-left: 4px solid #c0392b;
+  border-radius: 6px;
+  list-style: none;
+}
+.errors li.none {
+  color: #5f604c;
+  background-color: #eef1e8;
+  border-left-color: #A8B294;
+}
+.errors {
+  padding-left: 0;
+}
+.admintable tr.errorrow td {
+  color: #b03a2e;
+  background-color: #fbf0ee;
+}
+
+/* "All data" page */
+.pagenote {
+  text-align: center;
+  color: #5f604c;
+  margin-bottom: 1.5rem;
+}
+.datasection h2 {
+  margin-bottom: 0;
+}
+.datasection .tablewrap {
+  margin-top: 0.8rem;
+  margin-bottom: 2.5rem;
+}
+.datasection .admintable th,
+.datasection .admintable td {
+  padding: 0.7rem 1rem;
+}
+.admintable td.muted {
+  color: #8a8b78;
+}
+.admintable a {
+  color: #333503;
+  text-decoration: underline;
+  text-decoration-color: #A8B294;
+  text-underline-offset: 3px;
+}
+.emptynote {
+  padding: 1rem;
+  margin-top: 0.8rem;
+  margin-bottom: 2.5rem;
+  border: 1px dashed #ddd9c8;
+  border-radius: 8px;
+  color: #5f604c;
+  background: #ffffff;
+}
+@media (max-width: 600px) {
+  .adminbar {
+    justify-content: center;
+    padding: 0.6rem 1rem 1rem;
+  }
+}

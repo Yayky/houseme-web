@@ -1,0 +1,12 @@
+<div class="adminbar">
+    <span class="adminuser">Logged in as <strong><%= username %></strong></span>
+    <nav class="adminlinks" aria-label="Admin">
+        <a href="/admindashboard.html"<%- current === 'dashboard' ? ' aria-current="page"' : '' %>>Admin dashboard</a>
+        <a href="/admin/database"<%- current === 'database' ? ' aria-current="page"' : '' %>>All data</a>
+        <a href="/dashboard.html">Public dashboard</a>
+    </nav>
+    <form method="post" action="/logout">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="adminlogout">Log out</button>
+    </form>
+</div>

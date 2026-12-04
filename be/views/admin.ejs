@@ -1,0 +1,128 @@
+<%- include('partials/header', { title: 'All data' }) %>
+<%
+  // Helpers for display only. All values are printed with the escaping EJS tag.
+  const empty = (v) => v === null || v === undefined || v === '';
+  const fmt = (v) => (empty(v) ? '–' : v);
+  const num = (v) => (empty(v) ? '–' : Number(v));
+%>
+<%- include('partials/adminbar', { username: admin.username, csrfToken, current: 'database' }) %>
+    <main class="roompage">
+        <div class="close">
+        <h1 style="text-align: center;">All data</h1>
+        <p class="pagenote">Read-only view of the database. All times are UTC.</p>
+
+        <section class="summary">
+            <div class="stat"><span class="statlabel">Rooms</span><strong><%= rooms.length %></strong></div>
+            <div class="stat"><span class="statlabel">Devices</span><strong><%= devices.length %></strong></div>
+            <div class="stat"><span class="statlabel">Sensors with data</span><strong><%= sensors.filter((s) => !empty(s.value)).length %> of <%= sensors.length %></strong></div>
+            <div class="stat <%= systemLogs.length === 0 ? 'good' : 'bad' %>"><span class="statlabel">System errors</span><strong><%= systemLogs.length %></strong></div>
+        </section>
+
+        <section class="datasection">
+        <h2>Rooms</h2>
+        <div class="tablewrap">
+        <table class="admintable">
+            <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Floor</th></tr></thead>
+            <tbody>
+            <% rooms.forEach((r) => { %>
+                <tr><td><%= r.room_id %></td><td><a href="/roomdetail.html?room=<%= encodeURIComponent(r.key) %>"><%= r.room_name %></a></td><td><%= fmt(r.room_type) %></td><td><%= fmt(r.floor) %></td></tr>
+            <% }) %>
+            </tbody>
+        </table>
+        </div>
+        </section>
+
+        <section class="datasection">
+        <h2>Devices</h2>
+        <div class="tablewrap">
+        <table class="admintable">
+            <thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Last seen</th><th>Sensors</th><th>Last reading</th></tr></thead>
+            <tbody>
+            <% devices.forEach((d) => { %>
+                <tr><td><%= d.device_id %></td><td><%= d.device_name %></td><td class="<%= empty(d.status) ? 'muted' : '' %>"><%= fmt(d.status) %></td><td class="<%= empty(d.last_seen) ? 'muted' : '' %>"><%= fmt(d.last_seen) %></td><td><%= d.sensor_count %></td><td class="<%= empty(d.last_reading_at) ? 'muted' : '' %>"><%= fmt(d.last_reading_at) %></td></tr>
+            <% }) %>
+            </tbody>
+        </table>
+        </div>
+        </section>
+
+        <section class="datasection">
+        <h2>Sensors and latest values</h2>
+        <div class="tablewrap">
+        <table class="admintable">
+            <thead><tr><th>ID</th><th>Type</th><th>Device</th><th>Room</th><th>Latest value</th><th>Received at</th></tr></thead>
+            <tbody>
+            <% sensors.forEach((s) => { const room = rooms.find((r) => r.room_id === s.room_id); %>
+                <tr><td><%= s.sensor_id %></td><td><%= s.sensor_type %></td><td><%= s.device_name %></td><td class="<%= room ? '' : 'muted' %>"><%= room ? room.room_name : '–' %></td><td class="<%= empty(s.value) ? 'muted' : '' %>"><%= num(s.value) %> <%= empty(s.value) ? '' : fmt(s.unit) %></td><td class="<%= empty(s.received_at) ? 'muted' : '' %>"><%= fmt(s.received_at) %></td></tr>
+            <% }) %>
+            </tbody>
+        </table>
+        </div>
+        </section>
+
+        <section class="datasection">
+        <h2>Latest <%= readings.length %> sensor readings</h2>
+        <% if (readings.length === 0) { %><p class="emptynote">No sensor readings yet.</p><% } else { %>
+        <div class="tablewrap">
+        <table class="admintable">
+            <thead><tr><th>ID</th><th>Received at</th><th>Room</th><th>Device</th><th>Sensor</th><th>Value</th></tr></thead>
+            <tbody>
+            <% readings.forEach((r) => { %>
+                <tr><td><%= r.reading_id %></td><td><%= r.received_at %></td><td><%= fmt(r.room_name) %></td><td><%= r.device_name %></td><td><%= r.sensor_type %></td><td><%= num(r.value) %> <%= fmt(r.unit) %></td></tr>
+            <% }) %>
+            </tbody>
+        </table>
+        </div>
+        <% } %>
+        </section>
+
+        <section class="datasection">
+        <h2>Entry events</h2>
+        <% if (entryEvents.length === 0) { %><p class="emptynote">No entry events recorded yet.</p><% } else { %>
+        <div class="tablewrap">
+        <table class="admintable">
+            <thead><tr><th>ID</th><th>Occurred at</th><th>Device</th><th>Access</th></tr></thead>
+            <tbody>
+            <% entryEvents.forEach((e) => { %>
+                <tr><td><%= e.event_id %></td><td><%= e.occurred_at %></td><td><%= e.device_name %></td><td class="<%= e.access_granted ? 'ok' : 'bad' %>"><%= e.access_granted ? '● Granted' : '● Denied' %></td></tr>
+            <% }) %>
+            </tbody>
+        </table>
+        </div>
+        <% } %>
+        </section>
+
+        <section class="datasection">
+        <h2>System errors</h2>
+        <% if (systemLogs.length === 0) { %><p class="emptynote">No errors recorded.</p><% } else { %>
+        <div class="tablewrap">
+        <table class="admintable">
+            <thead><tr><th>ID</th><th>Created at</th><th>Device</th><th>Error type</th><th>Message</th></tr></thead>
+            <tbody>
+            <% systemLogs.forEach((l) => { %>
+                <tr class="errorrow"><td><%= l.log_id %></td><td><%= l.created_at %></td><td><%= fmt(l.device_name) %></td><td><%= l.error_type %></td><td><%= fmt(l.message) %></td></tr>
+            <% }) %>
+            </tbody>
+        </table>
+        </div>
+        <% } %>
+        </section>
+
+        <section class="datasection">
+        <h2>Admin accounts</h2>
+        <% if (admins.length === 0) { %><p class="emptynote">No admin accounts in the Admins table.</p><% } else { %>
+        <div class="tablewrap">
+        <table class="admintable">
+            <thead><tr><th>ID</th><th>Username</th><th>Created at</th></tr></thead>
+            <tbody>
+            <% admins.forEach((a) => { %>
+                <tr><td><%= a.admin_id %></td><td><%= a.username %></td><td><%= a.created_at %></td></tr>
+            <% }) %>
+            </tbody>
+        </table>
+        </div>
+        <% } %>
+        </section>
+        </div>
+    </main>
+<%- include('partials/footer') %>
