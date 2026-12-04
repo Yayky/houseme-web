@@ -606,7 +606,7 @@ p{
     padding: 1rem;
     position: relative;
     width: 100%;
-    height: clamp(260px, 34vw, 450px);
+    height: clamp(260px, 40vw, 477.7px);
 }
 .roomlayout{
   display: grid;
@@ -733,4 +733,33 @@ p{
   align-items: center;
   justify-content: center;
   height: 100vh;
+}
+.stat.small {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    width: fit-content;
+}
+
+.stat.small strong {
+    font-size: 1rem;
+}
+.statrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.statrow .stat {
+    flex: 1;
+    padding: 8px 10px;
+    width: fit-content;
+}
+.statrow .stat strong {
+    font-size: 1rem;
+    
+}
+
+.statrow .statlabel {
+    font-size: 0.85rem;
+    
 }

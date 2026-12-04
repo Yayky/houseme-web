@@ -25,10 +25,10 @@ function levelFor(key, value, room) {
         return "good";
     }
     if (key === "surface_c") {
-    if (value < 15) return "bad";
-    if (value < 19) return "warn";
-    return "good";
-}
+        if (value < 15) return "bad";
+        if (value < 19) return "warn";
+        return "good";
+    }
     return "";
 }
 
@@ -75,6 +75,23 @@ function addStat(container, label, value, unit, level) {
     container.append(box);
 }
 
+// one stat box for a true/false value; anything else shows nothing
+function addFlag(container, label, value, yesText, noText) {
+    if (typeof value !== "boolean") return;
+    const box = document.createElement("div");
+    box.className = "stat small";
+
+    const l = document.createElement("span");
+    l.className = "statlabel";
+    l.textContent = label;
+
+    const v = document.createElement("strong");
+    v.textContent = value ? yesText : noText;
+
+    box.append(l, v);
+    container.append(box);
+}
+
 // the numbers on the left
 async function loadRoom() {
     const title = document.getElementById("roomTitle");
@@ -103,6 +120,16 @@ async function loadRoom() {
         addStat(data, "Humidity: ", r.rh_pct, " %", levelFor("rh_pct", r.rh_pct, roomId));
         addStat(data, "Floor temperature: ", r.surface_c, " °C", levelFor("surface_c", r.surface_c, roomId));
         addStat(data, "Air pressure: ", r.pressure_hpa, " hPa");
+
+        // only the common area has the light and motion sensors
+        if (roomId === "common") {
+            const row = document.createElement("div");
+            row.className = "statrow";
+            addStat(row, "Light: ", r.light_lux, " lux", "small");
+            addFlag(row, "Motion: ", r.occupied, "Detected", "None");
+            addFlag(row, "Lights: ", r.lights_on, "On", "Off");
+            data.append(row);
+        }
 
         status.textContent = "Last updated: " + new Date().toLocaleTimeString();
     } catch (error) {
