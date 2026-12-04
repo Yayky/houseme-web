@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" href="images/home.png">
+
+    <title>Login Admin dashboard</title>
+    <style>
+        @font-face {
+            font-family: 'Text';
+            src: url('fonts/Montserrat-Regular.ttf') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        body {
+            padding-top: 8rem;
+            display: flex;
+            justify-content: center;
+            align-items: center; 
+            background-color: #FBFAF8;
+            color: #474a02;
+            margin: 0;
+            font-family: 'Text', sans-serif;
+        }
+        .login {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            width: 300px;
+            align-items: center;
+        }
+
+        body h1 {
+            font-size: 32px;
+            margin-bottom: 25px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .text {
+            padding: 8px;
+            font-size: 20px;
+            color: #2c2304;
+            border: 1.4px solid #938975;
+            border-radius: 6px;
+            background-color: #fffefe;
+        }
+        .btn {
+            padding: 9px;
+            font-size: 21px;
+            color: #ffffff;
+            background-color: #A8B294;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background-color: #c7d4bd;
+            color: #f6fdf6;
+        }
+        .text:focus {
+            outline: 2px solid #A8B294; /* same green as your button */
+            border-color: #A8B294;
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="login">
+        <h1>Admin Dashboard</h1>
+        <input class="text" type="text" placeholder="Username">
+        <input class="text" type="password" placeholder="Password">
+        <button class="btn">Login</button>
+    </div>
+    <script>
+        document.querySelector('.btn').onclick = function() {
+            const username = document.querySelector('.text[type="text"]').value;
+            const password = document.querySelector('.text[type="password"]').value;
+
+            if (username === 'admin' && password === 'admin') {
+                window.location.href = 'admindashboard.html';
+            } else {
+                alert('Invalid username or password');
+            }
+        };
+    </script>
+</body>
+</html>
