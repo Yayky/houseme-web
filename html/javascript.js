@@ -128,3 +128,18 @@ function showItems() {
 
 window.addEventListener("scroll", showItems);
 window.addEventListener("load", showItems);
+
+
+
+
+//glb or video in model slot
+const viewer = document.getElementById("houseViewer");
+const video = document.getElementById("houseVideo");
+
+if (viewer && video) {
+    viewer.addEventListener("error", () => {
+        viewer.hidden = true;
+        video.hidden = false;
+        video.play();
+    });
+}

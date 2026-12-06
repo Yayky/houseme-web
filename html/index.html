@@ -105,7 +105,7 @@
 
 <div class="sdgwrap">
     <h2>SDGs we aim to support</h2>
-    <p style="line-height: 1.7rem; margin-top: 1rem;">The Sustainable Development Goals are 17 UN goals to end poverty, protect the planet and improve lives by 2030. Our project supports some of them by helping people understand their energy use and living conditions at home.</p>
+    <p style="line-height: 1.7rem;">The Sustainable Development Goals are 17 UN goals to end poverty, protect the planet and improve lives by 2030. Our project supports some of them by helping people understand their energy use and living conditions at home.</p>
 <section class="sdg-row">
     <figure class="sdg-item">
     <img class="sdg" src="images/7.png"
@@ -189,7 +189,21 @@
     </div>
 
 <div class="house">
-<div class="modelslot"></div>
+<div class="modelslot">
+    <model-viewer
+    id="houseViewer"
+    src="models/house.glb"
+    alt="3D model of the HouseMe! container building"
+    camera-controls
+    touch-action="pan-y"
+    auto-rotate
+    loading="lazy"
+    shadow-intensity="1">
+    </model-viewer>
+
+    <!-- backup: only shown if the 3D model fails -->
+    <video id="houseVideo" src="models/house.mp4" autoplay loop muted playsinline hidden></video>
+</div>
     <div class="housetext">
     <h2>The house</h2>
         <p>Our model is a two-storey building at 1:25 scale, designed around refurbished shipping containers.</p>
@@ -231,6 +245,7 @@
     </nav>
 
     </footer>
+    <script type="module" src="model-viewer.min.js"></script>
     <script src="javascript.js"></script>
 </body>
 </html>

@@ -260,8 +260,13 @@ function drawChart(rows) {
     });
 }
 
-buildTabs();
-loadRoom();
-setInterval(loadRoom, 5000);
-loadHistory();
-setInterval(loadHistory, 60000);     // once a minute is enough for a history chart
+
+// Only run room functionality on the room details page
+if (document.getElementById("roomTabs")) {
+    buildTabs();
+    loadRoom();
+    setInterval(loadRoom, 5000);
+
+    loadHistory();
+    setInterval(loadHistory, 60000);
+}
