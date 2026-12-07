@@ -599,7 +599,6 @@ p{
 }
 /*Charts*/
 .chartbox {
-
     min-width: 0;
     background: #fff;
     border: 1px solid #e9e1d1;
@@ -607,7 +606,7 @@ p{
     padding: 1rem;
     position: relative;
     width: 100%;
-    height: clamp(260px, 40vw, 477.7px);
+    height: clamp(260px, 56vw, 536px);
 }
 .roomlayout{
   display: grid;
@@ -623,6 +622,7 @@ p{
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem;
   margin-bottom: 1rem;
+  margin-top: 1rem;
 }
 .chartcard {
   position: relative;
@@ -745,24 +745,15 @@ p{
     font-size: 1rem;
 }
 .statrow {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+  display: grid;
+  grid-template-columns: 1fr;   /* one column: each box takes the full width */
+  gap: 1rem;                    /* same space as between the big boxes */
+  width: 100%;
 }
 
 .statrow .stat {
-    flex: 1;
-    padding: 8px 10px;
-    width: fit-content;
-}
-.statrow .stat strong {
-    font-size: 1rem;
-    
-}
-
-.statrow .statlabel {
-    font-size: 0.85rem;
-    
+  width: 100%;
+  box-sizing: border-box;       /* padding and border count inside the width */
 }
 .sdg-row {
     display: flex;
@@ -824,3 +815,28 @@ p{
     height: 400px;
     border-radius: 12px;
 }
+.statrow.inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.statrow.inline .stat {
+  width: fit-content;
+}
+.led strong::before {
+  content: "";
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.5rem;
+  margin-top: 0.6rem;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.led-red strong::before   { border: 2px solid #b3261e; }
+.led-green strong::before { border: 2px solid #2f7a3a; }
+
+.led-red.is-on strong::before   { background: #b3261e; }   /* on: filled */
+.led-green.is-on strong::before { background: #2f7a3a; }

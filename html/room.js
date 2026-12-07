@@ -78,7 +78,7 @@ function addStat(container, label, value, unit, level) {
 function addFlag(container, label, value, yesText, noText) {
     if (typeof value !== "boolean") return;
     const box = document.createElement("div");
-    box.className = "stat small";
+    box.className = "stat";
 
     const l = document.createElement("span");
     l.className = "statlabel";
@@ -89,6 +89,14 @@ function addFlag(container, label, value, yesText, noText) {
 
     box.append(l, v);
     container.append(box);
+    return box;
+}
+// shows a number with its unit, or a true/false with words, or nothing if it's missing
+function addValue(container, label, value, unit, yesText, noText) {
+    if (typeof value === "boolean") {
+        return addFlag(container, label, value, yesText || "On", noText || "Off");
+    }
+    return addStat(container, label, value, unit || "");
 }
 
 // the numbers on the left
@@ -101,7 +109,7 @@ async function loadRoom() {
     document.title = (names[roomId] || "Space") + " | HouseMe!";
 
     try {
-        const response = await fetch("/data/readings", { cache: "no-store" });
+        const response = await fetch("readings.json", { cache: "no-store" });
         if (!response.ok) throw new Error("Server said " + response.status);
         const readings = await response.json();
 
@@ -117,16 +125,40 @@ async function loadRoom() {
 
         addStat(data, "Temperature: ", r.temp_c, " °C", levelFor("temp_c", r.temp_c, roomId));
         addStat(data, "Humidity: ", r.rh_pct, " %", levelFor("rh_pct", r.rh_pct, roomId));
-        addStat(data, "Floor temperature: ", r.surface_c, " °C", levelFor("surface_c", r.surface_c, roomId));
         addStat(data, "Air pressure: ", r.pressure_hpa, " hPa");
 
         // only the common area has the light and motion sensors
+                if (roomId === "room1") {
+            const row = document.createElement("div");
+            row.className = "statrow";
+            addStat(row, "Floor temperature: ", r.surface_c, " °C", levelFor("surface_c", r.surface_c, roomId));
+            addValue(row, "Water level: ", r.water_level, "", "Water detected", "Dry");
+            addValue(row, "Lighting level: ", r.light_level, " %");
+            data.append(row);
+        }
         if (roomId === "common") {
             const row = document.createElement("div");
             row.className = "statrow";
-            addStat(row, "Light: ", r.light_lux, " lux", "small");
-            addFlag(row, "Motion: ", r.occupied, "Detected", "None");
-            addFlag(row, "Lights: ", r.lights_on, "On", "Off");
+            addValue(row, "Water level: ", r.water_level, "", "Water detected", "Dry");
+            addValue(row, "Lighting level: ", r.light_level, " %");
+            data.append(row);
+        }
+        if (roomId === "entrance") {
+            // the two LEDs side by side
+            const leds = document.createElement("div");
+            leds.className = "statrow inline";
+            const red = addValue(leds, "Red LED: ", r.red_led, "", "On", "Off");
+            if (red) red.classList.add("led", "led-red", r.red_led ? "is-on" : "is-off");
+
+            const green = addValue(leds, "Green LED: ", r.green_led, "", "On", "Off");
+            if (green) green.classList.add("led", "led-green", green && r.green_led ? "is-on" : "is-off");
+            data.append(leds);
+
+            // the rest as normal boxes
+            const row = document.createElement("div");
+            row.className = "statrow";
+            addValue(row, "Buzzer: ", r.buzzer, "", "On", "Off");
+            addValue(row, "Solar voltage: ", r.solar_voltage, " V");
             data.append(row);
         }
 
@@ -143,7 +175,7 @@ let chart;
 async function loadHistory() {
     const message = document.getElementById("chartMessage");
     try {
-        const response = await fetch("/data/history?room=" + encodeURIComponent(roomId), { cache: "no-store" });
+        const response = await fetch("history.json?room=" + encodeURIComponent(roomId), { cache: "no-store" });
         if (!response.ok) throw new Error("Server said " + response.status);
         const all = await response.json();
 
