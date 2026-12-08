@@ -63,9 +63,8 @@ const SENSOR_RULES = {
   Water_Level: {
     label: 'Water level',
     unit: '',
+    // Raw analog value from the sensor; no warning limits for now.
     valid: { min: 0 },
-    critical: { max: 0 },
-    high: 'Water detected: possible leak',
   },
   Lighting_Level: {
     label: 'Lighting level',
