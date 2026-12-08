@@ -43,6 +43,10 @@ app.use(
       directives: {
         // Upgrading to HTTPS breaks plain-HTTP local development.
         upgradeInsecureRequests: isProduction ? [] : null,
+        // The 3D model viewer (model-viewer / three.js) loads the textures embedded
+        // in house.glb through blob: URLs created by its own same-origin script.
+        imgSrc: ["'self'", 'data:', 'blob:'],
+        connectSrc: ["'self'", 'blob:'],
       },
     },
   })

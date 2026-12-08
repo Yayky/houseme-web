@@ -49,9 +49,22 @@ function buildTabs() {
     });
 }
 
-// one stat box; a missing or bad value shows nothing
+// box for a sensor that has not sent any value yet (no fake numbers)
+function addNoData(container, label) {
+    const box = document.createElement("div");
+    box.className = "stat nodata";
+    const l = document.createElement("span");
+    l.className = "statlabel";
+    l.textContent = label;
+    const v = document.createElement("strong");
+    v.textContent = "No data yet";
+    box.append(l, v);
+    container.append(box);
+}
+
+// one stat box; a missing or bad value shows "No data yet"
 function addStat(container, label, value, unit, level) {
-    if (typeof value !== "number" || !Number.isFinite(value)) return;
+    if (typeof value !== "number" || !Number.isFinite(value)) return addNoData(container, label);
     const box = document.createElement("div");
     box.className = "stat" + (level ? " " + level : "");
 
@@ -109,7 +122,7 @@ async function loadRoom() {
     document.title = (names[roomId] || "Space") + " | HouseMe!";
 
     try {
-        const response = await fetch("readings.json", { cache: "no-store" });
+        const response = await fetch("/data/readings", { cache: "no-store" });
         if (!response.ok) throw new Error("Server said " + response.status);
         const readings = await response.json();
 
@@ -171,11 +184,40 @@ async function loadRoom() {
 
 // the chart
 let chart;
+let extraCharts = [];
+
+// Extra charts under the main one. "rooms" = where that sensor exists.
+const EXTRA_CHARTS = [
+    { title: "Air pressure", axis: "hPa", rooms: ["common", "room1", "entrance"],
+      lines: [{ key: "pressure_hpa", label: "Air pressure (hPa)", color: "#6b5b95" }] },
+    { title: "Lighting level", axis: "%", rooms: ["common", "room1"], min: 0, max: 100,
+      lines: [{ key: "light_level", label: "Lighting level (%)", color: "#d4a017" }] },
+    { title: "Water level", axis: "level", rooms: ["common", "room1"], min: 0,
+      lines: [{ key: "water_level", label: "Water level", color: "#2e86c1" }] },
+    { title: "Solar voltage", axis: "V", rooms: ["entrance"], min: 0,
+      lines: [{ key: "solar_voltage", label: "Solar voltage (V)", color: "#b4742a" }] },
+    { title: "LEDs and buzzer (share of time on)", axis: "% on", rooms: ["entrance"], min: 0, max: 100, step: true,
+      lines: [
+          { key: "red_led", label: "Red LED", color: "#c0392b" },
+          { key: "green_led", label: "Green LED", color: "#3a8c71" },
+          { key: "buzzer", label: "Buzzer", color: "#333503" },
+      ] },
+];
+
+function hasAny(rows, keys) {
+    return rows.some((r) => keys.some((k) => valueOrNull(r[k]) !== null));
+}
+
+function chartLabels(rows) {
+    return rows.map((r) =>
+        new Date(r.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    );
+}
 
 async function loadHistory() {
     const message = document.getElementById("chartMessage");
     try {
-        const response = await fetch("history.json?room=" + encodeURIComponent(roomId), { cache: "no-store" });
+        const response = await fetch("/data/history?room=" + encodeURIComponent(roomId), { cache: "no-store" });
         if (!response.ok) throw new Error("Server said " + response.status);
         const all = await response.json();
 
@@ -183,9 +225,11 @@ async function loadHistory() {
             .filter((r) => r && r.room === roomId && r.ts && !Number.isNaN(new Date(r.ts).getTime()))
             .sort((a, b) => new Date(a.ts) - new Date(b.ts));
 
-        if (rows.length === 0) {
+        drawExtraCharts(rows);
+
+        if (!hasAny(rows, ["temp_c", "rh_pct", "surface_c"])) {
             if (chart) { chart.destroy(); chart = null; }
-            message.textContent = "No history for this space yet.";
+            message.textContent = "No temperature or humidity history for this space yet.";
             return;
         }
         message.textContent = "";
@@ -198,9 +242,7 @@ async function loadHistory() {
 }
 
 function drawChart(rows) {
-    const labels = rows.map((r) =>
-        new Date(r.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-    );
+    const labels = chartLabels(rows);
     const showDamp = roomId !== "entrance";     // no damp threshold outdoors
 
     if (chart) chart.destroy();
@@ -208,49 +250,58 @@ function drawChart(rows) {
     Chart.defaults.font.family = "Text, sans-serif";
     Chart.defaults.color = "#333503";
 
+    const datasets = [
+        {
+            label: "Temperature (°C)",
+            data: rows.map((r) => valueOrNull(r.temp_c)),
+            borderColor: "#b4882a",
+            backgroundColor: "#b4882a",
+            yAxisID: "yTemp",
+        },
+    ];
+    if (roomId === "room1" || hasAny(rows, ["surface_c"])) {
+        datasets.push({
+            label: "Floor temperature (°C)",
+            data: rows.map((r) => valueOrNull(r.surface_c)),
+            borderColor: "#8e5a2b",
+            backgroundColor: "#8e5a2b",
+            borderDash: [3, 3],
+            yAxisID: "yTemp",
+        });
+    }
+    datasets.push({
+        label: "Humidity (%)",
+        data: rows.map((r) => valueOrNull(r.rh_pct)),
+        borderColor: "#3a8c71",
+        backgroundColor: "#3a8c71",
+        yAxisID: "yHum",
+        segment: showDamp
+            ? {
+                  // red wherever the line is above the damp threshold
+                  borderColor: (ctx) =>
+                      ctx.p0.parsed.y > DAMP_THRESHOLD || ctx.p1.parsed.y > DAMP_THRESHOLD
+                          ? "#c0392b"
+                          : undefined,
+              }
+            : {},
+    });
+    if (showDamp) {
+        datasets.push({
+            label: "Damp threshold (" + DAMP_THRESHOLD + "%)",
+            data: rows.map(() => DAMP_THRESHOLD),
+            borderColor: "#c0392b",
+            backgroundColor: "#c0392b",
+            borderDash: [6, 6],
+            borderWidth: 1.5,
+            pointRadius: 0,
+            pointHoverRadius: 0,
+            yAxisID: "yHum",
+        });
+    }
+
     chart = new Chart(document.getElementById("historyChart"), {
         type: "line",
-        data: {
-            labels: labels,
-            datasets: [
-                {
-                    label: "Temperature (°C)",
-                    data: rows.map((r) => valueOrNull(r.temp_c)),
-                    borderColor: "#b4882a",
-                    backgroundColor: "#b4882a",
-                    yAxisID: "yTemp",
-                },
-                {
-                    label: "Humidity (%)",
-                    data: rows.map((r) => valueOrNull(r.rh_pct)),
-                    borderColor: "#3a8c71",
-                    backgroundColor: "#3a8c71",
-                    yAxisID: "yHum",
-                    segment: showDamp
-                        ? {
-                              // red wherever the line is above the damp threshold
-                              borderColor: (ctx) =>
-                                  ctx.p0.parsed.y > DAMP_THRESHOLD || ctx.p1.parsed.y > DAMP_THRESHOLD
-                                      ? "#c0392b"
-                                      : undefined,
-                          }
-                        : {},
-                },
-                ...(showDamp
-                    ? [{
-                          label: "Damp threshold (" + DAMP_THRESHOLD + "%)",
-                          data: rows.map(() => DAMP_THRESHOLD),
-                          borderColor: "#c0392b",
-                          backgroundColor: "#c0392b",
-                          borderDash: [6, 6],
-                          borderWidth: 1.5,
-                          pointRadius: 0,
-                          pointHoverRadius: 0,
-                          yAxisID: "yHum",
-                      }]
-                    : []),
-            ],
-        },
+        data: { labels: labels, datasets: datasets },
         options: {
             responsive: true,
             maintainAspectRatio: false,
@@ -289,6 +340,76 @@ function drawChart(rows) {
                 },
             },
         },
+    });
+}
+
+// one chart per other sensor group; "No data yet" until the sensor sends something
+function drawExtraCharts(rows) {
+    let wrap = document.getElementById("extraCharts");
+    if (!wrap) {
+        wrap = document.createElement("div");
+        wrap.id = "extraCharts";
+        wrap.className = "extracharts";
+        document.querySelector(".roomlayout").append(wrap);
+    }
+    extraCharts.forEach((c) => c.destroy());
+    extraCharts = [];
+    wrap.innerHTML = "";
+
+    const labels = chartLabels(rows);
+    EXTRA_CHARTS.filter((g) => g.rooms.includes(roomId)).forEach((g) => {
+        const box = document.createElement("div");
+        box.className = "chartbox small";
+        wrap.append(box);
+
+        if (!hasAny(rows, g.lines.map((l) => l.key))) {
+            const h = document.createElement("h3");
+            h.textContent = g.title;
+            const p = document.createElement("p");
+            p.className = "chartnote";
+            p.textContent = "No data yet for this sensor.";
+            box.append(h, p);
+            box.classList.add("empty");
+            return;
+        }
+
+        const canvas = document.createElement("canvas");
+        box.append(canvas);
+        extraCharts.push(new Chart(canvas, {
+            type: "line",
+            data: {
+                labels: labels,
+                datasets: g.lines.map((l) => ({
+                    label: l.label,
+                    data: rows.map((r) => valueOrNull(r[l.key])),
+                    borderColor: l.color,
+                    backgroundColor: l.color,
+                    stepped: g.step ? "middle" : false,
+                })),
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                spanGaps: false,
+                tension: 0.1,
+                borderWidth: 2,
+                pointRadius: 0,
+                pointHoverRadius: 2,
+                interaction: { mode: "index", intersect: false },
+                plugins: {
+                    title: { display: true, text: "Last 24 hours: " + g.title.toLowerCase(), color: "#333503", font: { size: 15 } },
+                    legend: { display: g.lines.length > 1, position: "bottom" },
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } },
+                    y: {
+                        min: g.min, max: g.max,
+                        title: { display: true, text: g.axis },
+                        grid: { color: "#e9e1d1" },
+                    },
+                },
+            },
+        }));
     });
 }
 

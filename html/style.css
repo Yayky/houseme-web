@@ -840,3 +840,27 @@ p{
 
 .led-red.is-on strong::before   { background: #b3261e; }   /* on: filled */
 .led-green.is-on strong::before { background: #2f7a3a; }
+/* sensors without any real reading yet */
+.stat.nodata strong,
+.card p.nodata {
+  opacity: 0.55;
+  font-style: italic;
+}
+
+/* extra sensor charts on the room page (below the main chart) */
+.extracharts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1.2rem;
+}
+.chartbox.small {
+  height: 280px;
+}
+.chartbox.small.empty {
+  height: auto;
+}
+.chartbox.small h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}

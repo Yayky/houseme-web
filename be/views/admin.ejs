@@ -22,10 +22,10 @@
         <h2>Rooms</h2>
         <div class="tablewrap">
         <table class="admintable">
-            <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Floor</th></tr></thead>
+            <thead><tr><th>ID</th><th>Name</th><th>Type</th></tr></thead>
             <tbody>
             <% rooms.forEach((r) => { %>
-                <tr><td><%= r.room_id %></td><td><a href="/roomdetail.html?room=<%= encodeURIComponent(r.key) %>"><%= r.room_name %></a></td><td><%= fmt(r.room_type) %></td><td><%= fmt(r.floor) %></td></tr>
+                <tr><td><%= r.room_id %></td><td><a href="/roomdetail.html?room=<%= encodeURIComponent(r.key) %>"><%= r.room_name %></a></td><td><%= fmt(r.room_type) %></td></tr>
             <% }) %>
             </tbody>
         </table>
@@ -36,10 +36,10 @@
         <h2>Devices</h2>
         <div class="tablewrap">
         <table class="admintable">
-            <thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Last seen</th><th>Sensors</th><th>Last reading</th></tr></thead>
+            <thead><tr><th>ID</th><th>Name</th><th>Sensors</th><th>Last reading</th></tr></thead>
             <tbody>
             <% devices.forEach((d) => { %>
-                <tr><td><%= d.device_id %></td><td><%= d.device_name %></td><td class="<%= empty(d.status) ? 'muted' : '' %>"><%= fmt(d.status) %></td><td class="<%= empty(d.last_seen) ? 'muted' : '' %>"><%= fmt(d.last_seen) %></td><td><%= d.sensor_count %></td><td class="<%= empty(d.last_reading_at) ? 'muted' : '' %>"><%= fmt(d.last_reading_at) %></td></tr>
+                <tr><td><%= d.device_id %></td><td><%= d.device_name %></td><td><%= d.sensor_count %></td><td class="<%= empty(d.last_reading_at) ? 'muted' : '' %>"><%= fmt(d.last_reading_at) %></td></tr>
             <% }) %>
             </tbody>
         </table>

@@ -160,19 +160,9 @@ async function loadRooms() {
             addCell(tr, Number.isFinite(r.temp_c) ? r.temp_c + " °C" : "no data");
             addCell(tr, Number.isFinite(r.rh_pct) ? r.rh_pct + " %" : "no data");
 
-            if (r.room === "entrance") {
-                addCell(tr, "n/a");                           // no damp flag outdoors
-                addCell(tr, "");
-            } else if (Number.isFinite(r.rh_pct) && r.rh_pct > LIMIT) {
-                humid++;
-                addCell(tr, "● Humid", "warn");
-                addCell(tr, "Above " + LIMIT + " %");
-            } else {
-                addCell(tr, "● OK", "ok");
-                addCell(tr, "");
-            }
+            // count rooms above the damp limit for the summary tile (not outdoors)
+            if (r.room !== "entrance" && Number.isFinite(r.rh_pct) && r.rh_pct > LIMIT) humid++;
 
-            addCell(tr, letters[r.room] || "");
             tbody.append(tr);
         });
 

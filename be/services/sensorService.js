@@ -11,7 +11,19 @@ const FIELD_BY_SENSOR_TYPE = {
   Pressure: 'pressure_hpa',
   Outdoor_Pressure: 'pressure_hpa',
   Floor_Temperature: 'surface_c',
+  Water_Level: 'water_level',
+  Lighting_Level: 'light_level',
+  Red_LED: 'red_led',
+  Green_LED: 'green_led',
+  Buzzer: 'buzzer',
+  Solar_Voltage: 'solar_voltage',
 };
+
+// On/off sensors (unit "bool"): sent to the frontend as true/false.
+const BOOLEAN_FIELDS = new Set(['red_led', 'green_led', 'buzzer']);
+
+// Every known sensor type is drawn in the room charts.
+const HISTORY_SENSOR_TYPES = Object.keys(FIELD_BY_SENSOR_TYPE);
 
 // The frontend identifies spaces by fixed keys; map database room names to them.
 // Unknown rooms get "room_<id>" so they still appear.
@@ -60,7 +72,8 @@ async function getLatestPerSensor() {
 }
 
 // Latest readings grouped per room, in the format the dashboard expects:
-// [{ room, name, ts, temp_c, rh_pct, pressure_hpa, surface_c }]
+// [{ room, name, ts, temp_c, rh_pct, pressure_hpa, surface_c, water_level,
+//    light_level, red_led, green_led, buzzer, solar_voltage }] (only fields with data)
 async function getLatestReadingsByRoom() {
   const [rooms, sensors] = await Promise.all([getRooms(), getLatestPerSensor()]);
 
@@ -69,7 +82,7 @@ async function getLatestReadingsByRoom() {
     for (const s of sensors) {
       if (s.room_id !== room.room_id || s.value === null) continue;
       const field = FIELD_BY_SENSOR_TYPE[s.sensor_type];
-      if (field) entry[field] = Number(s.value);
+      if (field) entry[field] = BOOLEAN_FIELDS.has(field) ? Number(s.value) !== 0 : Number(s.value);
       const ts = toIsoUtc(s.received_at);
       if (!entry.ts || ts > entry.ts) entry.ts = ts;
     }
@@ -78,12 +91,15 @@ async function getLatestReadingsByRoom() {
 }
 
 // History of one room, averaged into time buckets so the chart stays light.
-// Returns [{ room, ts, temp_c, rh_pct, pressure_hpa, surface_c }] sorted by time.
+// Returns [{ room, ts, temp_c, rh_pct, pressure_hpa, surface_c, water_level,
+// light_level, solar_voltage, red_led, green_led, buzzer }] sorted by time.
+// On/off sensors are given as the share of the bucket they were on (0-100 %).
 async function getRoomHistory(room, hours, bucketSeconds) {
   const roomId = room.room_id;
-  // The window ends at the room's own latest reading (not at "now"), so the chart
-  // still shows the most recent data when the devices are not sending.
+  // The window ends at the room's own latest reading (not at "now"), so the
+  // chart still shows the most recent data when the devices are not sending.
   // A room without any reading has last_at = NULL and returns no rows.
+  const types = HISTORY_SENSOR_TYPES.map(() => '?').join(', ');
   const [rows] = await pool.execute(
     `SELECT s.sensor_type,
             FLOOR(UNIX_TIMESTAMP(r.received_at) / ?) * ? AS bucket,
@@ -93,13 +109,15 @@ async function getRoomHistory(room, hours, bucketSeconds) {
        JOIN (SELECT MAX(r2.received_at) AS last_at
                FROM Sensor_Readings r2
                JOIN Sensors s2 ON s2.sensor_id = r2.sensor_id
-              WHERE s2.room_id = ?) latest
+              WHERE s2.room_id = ?
+                AND s2.sensor_type IN (${types})) latest
       WHERE s.room_id = ?
+        AND s.sensor_type IN (${types})
         AND r.received_at >  latest.last_at - INTERVAL ? HOUR
         AND r.received_at <= latest.last_at
       GROUP BY s.sensor_type, bucket
       ORDER BY bucket`,
-    [bucketSeconds, bucketSeconds, roomId, roomId, hours]
+    [bucketSeconds, bucketSeconds, roomId, ...HISTORY_SENSOR_TYPES, roomId, ...HISTORY_SENSOR_TYPES, hours]
   );
 
   const byBucket = new Map();
@@ -110,7 +128,10 @@ async function getRoomHistory(room, hours, bucketSeconds) {
     if (!byBucket.has(bucket)) {
       byBucket.set(bucket, { room: roomKey(room), ts: new Date(bucket * 1000).toISOString() });
     }
-    byBucket.get(bucket)[field] = Math.round(Number(row.avg_value) * 10) / 10;
+    const avg = Number(row.avg_value);
+    byBucket.get(bucket)[field] = BOOLEAN_FIELDS.has(field)
+      ? Math.round(avg * 100)
+      : Math.round(avg * 10) / 10;
   }
   return [...byBucket.values()];
 }

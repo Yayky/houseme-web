@@ -2,7 +2,7 @@
 async function loadReadings() {
     const status = document.getElementById("status");
     try {
-        const response = await fetch("readings.json", { cache: "no-store" });
+        const response = await fetch("/data/readings", { cache: "no-store" });
         if (!response.ok) throw new Error("Server said " + response.status);
         const readings = await response.json();
 
@@ -60,6 +60,12 @@ function buildCard(r) {
     addLine(card, r.rh_pct, " % humidity");
     addLine(card, r.surface_c, " °C floor");
 
+    if (card.querySelectorAll("p").length === 0) {
+        const p = document.createElement("p");
+        p.className = "nodata";
+        p.textContent = "No sensor data yet";
+        card.append(p);
+    }
     return card;
 }
 

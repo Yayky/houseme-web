@@ -64,3 +64,11 @@ public/admin.css       admin page styles
 utils/html.js          fills login.html with CSRF token / error
 scripts/               db:inspect, hash-password
 ```
+
+## Sensor warnings (admin)
+
+`GET /admin/data/warnings` (admin session required) evaluates the latest reading of
+every sensor and is shown as a panel on the admin dashboard. Limits are in
+`config/sensorThresholds.js`. Categories: abnormal value (Warning/Critical),
+probable sensor fault, no recent data (older than 10 minutes) and sensors that
+never sent data. Nothing is stored; a warning disappears when the next reading is normal.
